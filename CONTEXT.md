@@ -9,10 +9,16 @@
 
 | 2026-12-15 01:51 IST | Sagar authorized GitHub access for the private `sagar-69/prv2` repository. Prepared the native starter for publication there, with no changes to the existing UniVerse repo. |
 
+| 2026-12-15 02:06 IST | Expanded the Android/iOS frontend in `prv2` with interactive Community, Anonymous Rooms, Buy & Sell, Lost & Found, Announcements, Events and Study Resources. Connected core tabs, search, notifications and additional Cab Pool screens. |
+
+| 2026-12-15 02:08 IST | Flutter analysis and all 11 widget tests passed. The Android-targeted Flutter bundle compiled; an APK remains unverified because this environment has no Android SDK. iOS runtime checks still need a Mac or device. |
+
 ## Scope and decisions
 
 - Keep all new work in `prv2`. Do not modify the existing UniVerse repository or browser-preview branch.
 - Use real Flutter widgets and local demo state while the UI is being reviewed. Never pass demo OTP or role switching off as real authentication or authorization.
-- The signed-in destination is Community; other campus modules appear under Explore. Cab Pool enters the first implementation slice.
+- The signed-in destination is Community; other campus modules appear under Explore. Cab Pool was the first implementation slice; the other Explore modules now have interactive main flows.
 - A request does not reserve a seat. Organizer approval confirms the seat and unlocks local ride chat. No in-app payment or dispatch.
 - Review on a mobile simulator or device before integrating any live services. Record future implementations and verification here and in [FEATURES.md](FEATURES.md).
+
+- Event photo selection uses Flutter’s [image_picker](https://pub.dev/packages/image_picker). Demo admin mode gates the UI only. Picked images stay in memory; there is no cloud upload.

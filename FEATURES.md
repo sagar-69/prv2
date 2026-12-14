@@ -1,25 +1,27 @@
-# UniVerse UI features
+# UniVerse mobile UI features
 
-“Implemented” below means interactive in this Android/iOS Flutter starter,
-not available in the production app. See [CONTEXT.md](CONTEXT.md) for the dated log.
+Interactive on local preview data. This repository is the separate Android/iOS
+Flutter frontend, not the original UniVerse application or its backend.
 
-## Implemented in the mobile starter
-
-| Feature | What works |
+| Area | What you can try |
 | --- | --- |
-| Mobile app targets | Android and iOS hosts, with the UniVerse app name and a custom launcher icon. No web target. |
-| Fresh Emerald UI | Shared card, banner, button and responsive page layouts built from Flutter widgets. |
-| Sample campus sign-in | Email format validation, code entry, invalid code, change email and simulated resend. The displayed code works locally only. |
-| Community home | Opens first after sample sign-in. The feed is a labeled placeholder; posting is not active. |
-| Button navigation | Community, Explore, Create, Messages and Profile tabs, plus drill-down routes and Back buttons. |
-| Cab Pool | Browse one sample campus-to-airport ride and open its details. |
-| Seat request | Review and send a one-seat request, withdraw it, or retry after a decline. Pending does not hold a seat. |
-| Organizer review | Switch to an explicitly labeled demo role, approve or decline the request. Only approval reduces the open seat count. |
-| Ride chat | After approval, open ride chat and add a local message. Available from ride details and Messages. |
-| Reset | Sign out of the preview and clear its local ride state and messages. |
+| Sign-in | Campus-email entry, invalid input/code, simulated resend, change email, and successful demo code routing directly to Community. |
+| Community | Compose a post, like, reply, bookmark, copy text to share, and report. |
+| Anonymous Rooms | Join campus group rooms with room-specific aliases and local messages; no anonymous DMs. |
+| Explore and navigation | Six Explore modules, a Community entry to Rooms, and tabs for Community, Explore, Create, Messages, and Profile. |
+| Buy & Sell | Responsive classifieds grid, search and category filters, saved items, seller listing forms, drafts, edit, mark sold, and listing-linked private chat. No buy button, checkout, orders or payments. |
+| Lost & Found | Lost/found reports and search, submit private claims or tips, finder-only demo claim review, approved pickup chat, and confirmed return. |
+| Announcements | Browse, filter, save, and preview details. Demo admins can publish and edit their own notices. |
+| Events | Browse upcoming and past events, confirm a free spot, join a waitlist, accept a simulated offer, cancel a place, and view My Events. Demo admins can create, edit and cancel events. |
+| Event photos | Admin-mode image selection from the mobile photo library, preview, and removal. Students can view the local gallery. Images are not uploaded, synced, or retained after reset/restart. |
+| Study Resources | Filter by program, semester, subject and resource type; browse sample notes, slides and PYQs, view sample details, and bookmark. No live PDFs or offline downloads. |
+| Cab Pool | Destination search and empty state, organizer ride form, My Rides, cancel own ride, and a sample airport flow with withdrawal, organizer approve/decline and confirmed-rider chat. Pending requests never hold seats. |
+| Cross-app | Global search, local notification inbox/read state and badge toggle, private demo message inbox, profile editing, reset and sign-out. |
 
-## Designs only or deferred
+## Not part of this frontend
 
-- Full Cab Pool publishing, ride filters, My Rides, multiple riders, full/cancelled states and notifications.
-- Community feed, anonymous rooms, platform search, real Messages/Profile, Buy & Sell, Lost & Found, announcements, events, event photo admin and study resources.
-- Production OTP, profile and campus eligibility, app/backend integration, persistent data, real chat, payments and deployment are outside this branch.
+- Real OTP/campus eligibility, account permissions and mod tooling, server sync,
+  photo uploads, push notifications, persistent chat and messages, and online files.
+- Full Figma state parity: advanced Cab Pool multi-rider capacity, attendee check-in,
+  PDF download, moderation dashboards, and study-resource submission workflows.
+- Store deployment, installable release builds, and physical-device validation.

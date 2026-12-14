@@ -3,7 +3,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prv2/main.dart';
 
 Future<void> tapText(WidgetTester tester, String text) async {
-  final target = find.text(text).last;
+  final all = find.text(text);
+  if (all.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      all,
+      160,
+      scrollable: find
+          .byWidgetPredicate(
+            (widget) =>
+                widget is Scrollable &&
+                widget.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
+  }
+  final target = all.last;
   await tester.ensureVisible(target);
   await tester.tap(target);
   await tester.pumpAndSettle();

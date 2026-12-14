@@ -1,4 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+
+part 'campus_features.dart';
+part 'campus_detail.dart';
+part 'campus_shell.dart';
+part 'campus_rides.dart';
 
 void main() => runApp(const UniVersePreview());
 
@@ -15,6 +22,8 @@ enum SeatStatus { available, pending, confirmed, declined }
 class DemoSession extends ChangeNotifier {
   SeatStatus status = SeatStatus.available;
   final List<String> messages = [];
+  final postedRides = <_PostedRide>[];
+  void notifyRideChanges() => notifyListeners();
   int get seatsLeft => status == SeatStatus.confirmed ? 1 : 2;
   String get openSeatLabel => seatsLeft == 1 ? '1 seat open' : '2 seats open';
 
@@ -53,6 +62,7 @@ class DemoSession extends ChangeNotifier {
   void reset() {
     status = SeatStatus.available;
     messages.clear();
+    postedRides.clear();
     notifyListeners();
   }
 }
@@ -66,10 +76,12 @@ class UniVersePreview extends StatefulWidget {
 
 class _UniVersePreviewState extends State<UniVersePreview> {
   final _session = DemoSession();
+  final _data = _CampusData();
 
   @override
   void dispose() {
     _session.dispose();
+    _data.dispose();
     super.dispose();
   }
 
@@ -97,7 +109,7 @@ class _UniVersePreviewState extends State<UniVersePreview> {
     ),
     home: const _LoginPage(),
     routes: {
-      '/campus': (_) => _CampusShell(session: _session),
+      '/campus': (_) => _CampusShell(session: _session, data: _data),
       '/cab-pool': (_) => _CabPoolPage(session: _session),
       '/cab-pool/ride': (_) => _RidePage(session: _session),
       '/cab-pool/organizer': (_) => _OrganizerPage(session: _session),
@@ -120,7 +132,7 @@ class _Page extends StatelessWidget {
 }
 
 class _Content extends StatelessWidget {
-  const _Content({required this.children});
+  const _Content({super.key, required this.children});
 
   final List<Widget> children;
 
@@ -322,138 +334,19 @@ class _LoginPageState extends State<_LoginPage> {
   );
 }
 
-class _CampusShell extends StatefulWidget {
-  const _CampusShell({required this.session});
-  final DemoSession session;
-
-  @override
-  State<_CampusShell> createState() => _CampusShellState();
-}
-
-class _CampusShellState extends State<_CampusShell> {
-  int selected = 0;
-  static const _tabs = [
-    'Community',
-    'Explore',
-    'Create',
-    'Messages',
-    'Profile',
-  ];
-  static const _icons = [
-    Icons.home_outlined,
-    Icons.explore_outlined,
-    Icons.add_circle_outline,
-    Icons.chat_bubble_outline,
-    Icons.person_outline,
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final List<Widget> items = switch (selected) {
-      0 => [
-        const _Banner(
-          title: 'Your campus, connected',
-          body: 'Community is the first screen after sign-in.',
-          icon: Icons.groups_outlined,
-        ),
-        const _Card(
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.forum_outlined),
-            title: Text('Community feed'),
-            subtitle: Text('Feed and posting are outside this preview.'),
-          ),
-        ),
-        FilledButton(
-          onPressed: () => setState(() => selected = 1),
-          child: const Text('Explore campus'),
-        ),
-      ],
-      1 => [
-        const _Banner(
-          title: 'Explore campus',
-          body: 'Find the tools that bring students together.',
-          icon: Icons.explore_outlined,
-        ),
-        _Card(
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.directions_car_outlined),
-            title: const Text('Cab Pool'),
-            subtitle: const Text('Find a ride and request a seat'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).pushNamed('/cab-pool'),
-          ),
-        ),
-        const Text(
-          'Designs only',
-          style: TextStyle(fontWeight: FontWeight.w700, color: _forest),
-        ),
-        const Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            Chip(label: Text('Buy & Sell')),
-            Chip(label: Text('Lost & Found')),
-            Chip(label: Text('Announcements')),
-            Chip(label: Text('Events')),
-            Chip(label: Text('Study Resources')),
-          ],
-        ),
-      ],
-      2 => [const _Card(child: Text('Posting is outside this preview.'))],
-      3 => [
-        ListenableBuilder(
-          listenable: widget.session,
-          builder: (context, _) => widget.session.status == SeatStatus.confirmed
-              ? FilledButton(
-                  onPressed: () =>
-                      Navigator.of(context).pushNamed('/cab-pool/chat'),
-                  child: const Text('Open ride chat'),
-                )
-              : const _Card(
-                  child: Text(
-                    'No demo chats yet. Confirm a Cab Pool seat to open the ride chat.',
-                  ),
-                ),
-        ),
-      ],
-      _ => [
-        const _Card(child: Text('Preview student • No real account')),
-        OutlinedButton(
-          onPressed: () {
-            widget.session.reset();
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute<void>(builder: (_) => const _LoginPage()),
-              (_) => false,
-            );
-          },
-          child: const Text('Reset preview and sign out'),
-        ),
-      ],
-    };
-    return Scaffold(
-      appBar: AppBar(title: Text(_tabs[selected]), backgroundColor: _canvas),
-      body: _Content(children: items),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selected,
-        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-        onDestinationSelected: (index) => setState(() => selected = index),
-        destinations: [
-          for (var index = 0; index < _tabs.length; index++)
-            NavigationDestination(
-              icon: Icon(_icons[index]),
-              label: _tabs[index],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CabPoolPage extends StatelessWidget {
+class _CabPoolPage extends StatefulWidget {
   const _CabPoolPage({required this.session});
   final DemoSession session;
+
+  @override
+  State<_CabPoolPage> createState() => _CabPoolPageState();
+}
+
+class _CabPoolPageState extends State<_CabPoolPage> {
+  DemoSession get session => widget.session;
+  String query = '';
+  bool get showAirport =>
+      'iiitg guwahati airport'.contains(query.trim().toLowerCase());
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -466,16 +359,43 @@ class _CabPoolPage extends StatelessWidget {
           body: 'Campus ride board · Example trip',
           icon: Icons.directions_car_outlined,
         ),
-        _Card(
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('IIITG → Guwahati Airport'),
-            subtitle: Text(
-              'Example departure: Friday, 5:30 AM\n${session.openSeatLabel}',
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).pushNamed('/cab-pool/ride'),
+        TextField(
+          onChanged: (value) => setState(() => query = value),
+          decoration: const InputDecoration(
+            labelText: 'Search destination',
+            prefixIcon: Icon(Icons.search),
           ),
+        ),
+        if (showAirport)
+          _Card(
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('IIITG → Guwahati Airport'),
+              subtitle: Text(
+                'Example departure: Friday, 5:30 AM\n${session.openSeatLabel}',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).pushNamed('/cab-pool/ride'),
+            ),
+          ),
+        for (final ride in session.postedRides)
+          if (!ride.canceled &&
+              ride.route.toLowerCase().contains(query.trim().toLowerCase()))
+            _PostedRideCard(ride, session),
+        if (!showAirport &&
+            !session.postedRides.any(
+              (ride) =>
+                  !ride.canceled &&
+                  ride.route.toLowerCase().contains(query.trim().toLowerCase()),
+            ))
+          const _Card(child: Text('No rides match this destination.')),
+        FilledButton(
+          onPressed: () => _open(context, _RideForm(session)),
+          child: const Text('Organize a shared cab'),
+        ),
+        OutlinedButton(
+          onPressed: () => _open(context, _MyRides(session)),
+          child: const Text('My Rides'),
         ),
         OutlinedButton(
           onPressed: () =>
